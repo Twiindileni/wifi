@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome to Flat 7 WIFI</title>
+    <meta name="description" content="Home guest captive portal with a lovingly sarcastic twist.">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #0b0d10;
+        --panel: #12161b;
+        --text: #e7edf3;
+        --muted: #9fb2c3;
+        --accent: #ffd166;
+        --accent-2: #06d6a0;
+        --danger: #ef476f;
+        --link: #6ec1ff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f8fb;
+          --panel: #ffffff;
+          --text: #0b0d10;
+          --muted: #536471;
+          --shadow: 0 10px 25px rgba(17, 24, 39, 0.08);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: radial-gradient(1200px 600px at 10% -10%, rgba(255, 209, 102, 0.14), transparent 60%),
+                    radial-gradient(1200px 600px at 100% 110%, rgba(6, 214, 160, 0.12), transparent 60%), var(--bg);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 720px;
+        background: var(--panel);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .stripe {
+        height: 8px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      }
+      .content { padding: 28px; }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 4vw, 40px);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+      .panel {
+        display: grid;
+        gap: 16px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .row { display: grid; gap: 12px; grid-template-columns: 1fr; }
+      @media (min-width: 560px) {
+        .row { grid-template-columns: 1fr auto; align-items: end; }
+      }
+      label { font-weight: 600; font-size: 14px; color: var(--muted); }
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 12px 14px;
+        outline: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      input[type="text"]:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); }
+      .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.06s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      .primary {
+        background: linear-gradient(180deg, var(--accent), #ffbd2e);
+        color: #2b2b2b;
+        box-shadow: 0 6px 16px rgba(255, 209, 102, 0.35);
+      }
+      .secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+      .ghost { background: transparent; color: var(--link); text-decoration: underline; padding-left: 0; padding-right: 0; }
+      button:active { transform: translateY(1px); }
+      .divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 18px 0; }
+      .terms { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .flag { font-weight: 600; color: var(--danger); }
+      .success { color: var(--accent-2); font-weight: 700; }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 12px 16px;
+        opacity: 0;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .footer { text-align: center; margin-top: 16px; font-size: 12px; color: var(--muted); }
+      
+      /* Mobile-first responsive design */
+      @media (max-width: 480px) {
+        body { padding: 16px; }
+        .content { padding: 20px; }
+        h1 { font-size: 24px; }
+        .btns { flex-direction: column; }
+        .btns button { width: 100%; }
+        .row { grid-template-columns: 1fr; }
+        .toast { left: 16px; right: 16px; transform: translateY(20px); }
+        .toast.show { transform: translateY(0); }
+      }
+      
+      @media (min-width: 481px) and (max-width: 768px) {
+        body { padding: 20px; }
+        .content { padding: 24px; }
+        .btns { flex-wrap: wrap; }
+        .btns button { flex: 1; min-width: 140px; }
+      }
+      
+      @media (min-width: 769px) and (max-width: 1024px) {
+        .card { max-width: 640px; }
+        .btns button { min-width: 160px; }
+      }
+      
+      @media (min-width: 1025px) {
+        .card { max-width: 800px; }
+        .content { padding: 32px; }
+        h1 { font-size: 44px; }
+        .btns button { min-width: 180px; }
+      }
+      
+      /* Large screens */
+      @media (min-width: 1440px) {
+        .card { max-width: 900px; }
+        .content { padding: 40px; }
+        h1 { font-size: 48px; }
+      }
+      
+      /* Ultra-wide screens */
+      @media (min-width: 1920px) {
+        .card { max-width: 1000px; }
+        .content { padding: 48px; }
+      }
+      
+      /* High DPI displays */
+      @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+        .card { border-width: 0.5px; }
+        .panel { border-width: 0.5px; }
+      }
+      
+      /* Landscape orientation adjustments */
+      @media (orientation: landscape) and (max-height: 600px) {
+        body { padding: 12px; }
+        .content { padding: 16px; }
+        h1 { font-size: 28px; margin-bottom: 4px; }
+        .subtitle { margin-bottom: 16px; }
+        .panel { padding: 12px; }
+        .divider { margin: 12px 0; }
+      }
+      
+      /* Print styles */
+      @media print {
+        body { background: white; color: black; }
+        .card { box-shadow: none; border: 1px solid #ccc; }
+        .btns { display: none; }
+        .toast { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <div class="stripe" aria-hidden="true"></div>
+      <div class="content">
+        <h1>Welcome to Flat 7 WIFI</h1>
+        <p class="subtitle">Where access is free, effortless, and comes with one tiny condition.</p>
+
+        <section class="panel" aria-labelledby="ask-title">
+          <h2 id="ask-title" style="margin:0; font-size:18px;">Want the password?</h2>
+          <p style="margin:0; color:var(--muted)">Bring us <strong>bread</strong> and <strong>butter</strong>. That’s it. We’re simple people with simple carbs.</p>
+
+          <div class="row" style="margin-top:8px;">
+            <div>
+              <label for="guest-name">Your name (so we know who to thank):</label>
+              <input id="guest-name" name="guest-name" type="text" inputmode="text" autocomplete="name" placeholder="e.g., Alex the Magnificent" aria-describedby="name-hint" />
+              <div id="name-hint" class="terms" style="margin-top:6px;">We will promptly forget this information after saying thanks.</div>
+            </div>
+            <div class="btns">
+              <button class="primary" id="btn-brought" aria-label="I brought bread and butter">I brought bread & butter</button>
+              <button class="secondary" id="btn-ioU" aria-label="I owe you bread and butter">IOU (totally trustworthy)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="terms" aria-live="polite" id="status-area">
+            *Totally free once you complete the ancient ritual of carbohydrate delivery.
+          </div>
+        </section>
+
+        <section class="footer" aria-label="fine print">
+          By connecting you agree to be an excellent human, avoid questionable downloads, and pretend our router is a delicate, mysterious creature.
+        </section>
+
+        <div class="footer" style="margin-top:10px;">
+          Welcome to Flat 7 WIFI · Call <a href="tel:0817854573" style="color:var(--link); text-decoration: underline;" aria-label="Call 081 785 4573">081 785 4573</a>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        const nameInput = document.getElementById('guest-name');
+        const broughtBtn = document.getElementById('btn-brought');
+        const iouBtn = document.getElementById('btn-ioU');
+        const statusArea = document.getElementById('status-area');
+        const toast = document.getElementById('toast');
+
+        function showToast(message) {
+          toast.textContent = message;
+          toast.classList.add('show');
+          window.clearTimeout(showToast._t);
+          showToast._t = window.setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function getGuestName() {
+          const value = (nameInput.value || '').trim();
+          return value.length ? value : 'Mysterious Benefactor';
+        }
+
+        broughtBtn.addEventListener('click', function () {
+          const who = getGuestName();
+          statusArea.innerHTML = '<span class="success">Access granted.</span> Welcome, ' + who + '. The sacred phrase is: <strong style="letter-spacing:0.6px">bread-n-butter-5G</strong>.';
+          showToast('Thanks, ' + who + '! Carb-powered internet unlocked.');
+        });
+
+        iouBtn.addEventListener('click', function () {
+          const who = getGuestName();
+          statusArea.innerHTML = 'IOU noted, ' + who + '. <span class="flag">Access pending.</span> Hint: bakeries open early. We believe in you.';
+          showToast('No carbs, no bars. See you soon, ' + who + '.');
+        });
+
+        // Allow Enter to trigger primary action
+        nameInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            broughtBtn.click();
+          }
+        });
+      })();
+    </script>
+  </body>
+  </html>
+
+
